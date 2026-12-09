@@ -31,6 +31,7 @@ ve yayını kapsar.
 | 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
 | 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (iki kopya kurulu; kullanıcı aileyi deniyor) |
 | 6.8 | Bir aile widget'ı açıkken sağ tık menüsü onun altında kalmaz. | 🟡 Kısmi (testler yeşil; kullanıcı deniyor) |
+| 6.9 | Task Timer: boş ekran cümlesi sığar, Hakkında bağlantıları üzerine gelince görünür kalır, melihcelenk.com bağlantısı eklenir. | 🟡 Kısmi (kullanıcı deniyor) |
 
 ## Nasıl kontrol edilir
 
@@ -179,6 +180,30 @@ ve yayını kapsar.
   `screens/6.8-menu-light.png` (açık tema, Task Timer etkinken sağ tık). Düzeltilmiş MEW Store kopyası 1.1.92 olarak
   kullanıcının bilgisayarına kuruldu.
 - Gereksinim (T45): Kullanıcıya deneme verilmeden önce beklenen sonuç Sandbox ekran görüntüsüyle gösterilir.
+- **Durum:** 🟡 Kısmi (kullanıcı deniyor).
+
+### 6.9 — Task Timer: boş ekran cümlesi, Hakkında bağlantıları, melihcelenk.com
+
+- **Mevcut durum:** Görev yokken "Click the + button to add your first task" cümlesi pencereye sığmıyor, kesiliyor.
+  Hakkında kutusunda bir bağlantının üzerine gelince yazı beyazlaşıp kayboluyor. Hakkında'da geliştiricinin sitesi yok.
+- **Problem:** Gereksinim (T56): Cümle sığar; bağlantılar üzerine gelince görünür kalır; Hakkında'ya melihcelenk.com
+  eklenir. Ayrı bir branch'te yapılır, master'a push edilmez. Neden: cümle tek satır ve sarılmıyor; bağlantının üzerine
+  gelince rengi Windows temasından geliyor (koyu temada beyaza yakın), kutu ise hep açık yeşil.
+- **Çözüm:**
+  - Task Timer branch'i `feature/TTW-about-links-empty-state` (`feature/MEW-5-widget-family`'den; Store paketi aile
+    özelliğini de taşısın diye).
+  - Cümle kelime sınırında alt satıra geçer; boş ekran kenarlardan 16 px boşluk bırakır.
+  - Bağlantıların üzerine gelince ve basılınca rengi sabit (mavi / koyu mavi).
+  - Bağlantılar tek listeden gelir (`About/AboutLinks.cs`): e-posta, melihcelenk.com, Website (uygulama sitesi), Rate.
+- **Dosyalar:** `C:\Kodlar\TaskTimerWidget\src\TaskTimerWidget\About\AboutLinks.cs`,
+  `…\Views\MainWindow.xaml`, `…\Views\MainWindow.xaml.cs`, `…\tests\TaskTimerWidget.Tests\About\AboutLinksTests.cs`
+- **Testler:** `AboutLinksTests` (3): melihcelenk.com var; e-posta, site ve Store sayfası duruyor; her bağlantının
+  yazısı var. Kırmızı → yeşil; Task Timer birim testleri 19/19.
+- **Görünüm (Sandbox, koyu Windows teması):** `screens/6.9-ttw-empty.png` (cümle iki satıra sığıyor),
+  `screens/6.9-ttw-about-hover.png` (Hakkında; fare sırayla her bağlantının üzerinde, bağlantılar mavi kalıyor).
+  Önizleme commit'lenmeyen geçici bir Sandbox testiyle alındı.
+- **Commit:** Task Timer `51c2b42` (`feature/TTW-about-links-empty-state`, push edildi; master'a dokunulmadı).
+- **Deneme:** Task Timer Store kopyası 1.1.92 kullanıcının bilgisayarına kuruldu.
 - **Durum:** 🟡 Kısmi (kullanıcı deniyor).
 
 ### Doğrulanmayan / dikkat edilmesi gereken
