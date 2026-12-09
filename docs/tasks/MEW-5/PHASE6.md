@@ -27,6 +27,7 @@ ve yayını kapsar.
 | 6.2 | Kullanıcı aileyi dener ve yayını onaylar. | ⏳ Bekliyor (kullanıcı) |
 | 6.3 | İki repoda PR açılır ve birleştirilir. | ⏳ Bekliyor (6.2) |
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
+| 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🔴 Bloke (S06 kararı) |
 
 ## Nasıl kontrol edilir
 
@@ -35,7 +36,8 @@ ve yayını kapsar.
 
 ## Kalan
 
-- **6.2–6.4:** Kullanıcının onayı.
+- **6.5:** S06 kararı.
+- **6.2–6.4:** Kullanıcının onayı; 6.5 bitmeden yayın yapılmaz.
 
 ## Ayrıntılar
 
@@ -75,6 +77,17 @@ ve yayını kapsar.
 - **Dosyalar:** `src/MyEverythingWidget.App/StoreIdentity.json`, `C:\Kodlar\TaskTimerWidget\src\TaskTimerWidget\Package.appxmanifest`
 - **Testler:** —
 - **Durum:** ⏳ Bekliyor.
+
+### 6.5 — MEW açılınca yanındaki aile widget'ıyla çakışmaz.
+
+- **Mevcut durum:** Kompakt simge açılınca widget, simgenin yanındaki Task Timer'a doğru büyüyüp onun altında kalıyor.
+- **Problem:** Gereksinim (T20): MEW açıldığında yanındaki aile widget'ının üstüne binmesi ve onun altında kalması
+  çözülür. Neden: iki pencere de her zaman üstte, en son öne gelen üstte kalıyor; widget simgenin ekranın içine
+  bakan köşesinden büyüyor.
+- **Çözüm:** S06'da karar bekleniyor (öneri A: üyeler açılan widget'ın yanına kayar, MEW öne gelir).
+- **Dosyalar:** —
+- **Testler:** —
+- **Durum:** 🔴 Bloke.
 
 ### Doğrulanmayan / dikkat edilmesi gereken
 

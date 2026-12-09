@@ -7,503 +7,284 @@
     <meta name="keywords" content="windows widget, desktop widget, launcher, notes, clipboard, productivity, Windows 11, open source">
     <meta name="author" content="Melih Celenk">
     <title>My Everything Widget - Apps, websites, notes and pictures on your desktop</title>
+    <link rel="icon" type="image/png" href="src/MyEverythingWidget.App/Assets/Square44x44Logo.targetsize-48.png">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --page: #f5f7fb;
+            --surface: #ffffff;
+            --panel: #dce6f2;
+            --text: #1a1d23;
+            --muted: #5b6472;
+            --line: #e3e8ef;
+            --accent: #0067c0;
+            --accent-soft: #e5f0fb;
+            --shadow: 0 24px 60px rgba(16, 42, 80, 0.16);
         }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page: #111419;
+                --surface: #1a1e25;
+                --panel: #dce6f2;
+                --text: #eef1f5;
+                --muted: #a3acb9;
+                --line: #2a303a;
+                --accent: #4cc2ff;
+                --accent-soft: #1d2a38;
+                --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: var(--page);
+            color: var(--text);
+            line-height: 1.55;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
+        a { color: inherit; }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* Top bar */
+        .top { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+        .brand img { width: 28px; height: 28px; }
+        .top-link { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+        .top-link:hover { color: var(--text); }
+
+        /* Hero: everything needed to decide fits on the first screen. */
+        .hero {
+            min-height: min(calc(100vh - 64px), 860px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            align-items: center;
+            gap: 56px;
+            padding-bottom: 40px;
         }
 
-        /* Header */
-        header {
-            text-align: center;
-            padding: 60px 20px;
-            color: white;
-        }
-
-        .logo {
-            width: 128px;
-            height: 128px;
-            margin: 0 auto 20px;
-            background: white;
-            border-radius: 24px;
-            padding: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
+        .eyebrow {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 20px;
         }
 
         h1 {
-            font-size: 3em;
-            margin-bottom: 10px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+            font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            font-weight: 700;
+            margin-bottom: 18px;
         }
 
-        .tagline {
-            font-size: 1.3em;
-            margin-bottom: 20px;
-            opacity: 0.95;
+        h1 span { color: var(--accent); }
+
+        .lead { font-size: 1.2rem; color: var(--muted); max-width: 30em; margin-bottom: 30px; }
+
+        .cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+        .cta img { height: 64px; display: block; transition: transform 0.15s ease; }
+        .cta a:hover img { transform: translateY(-2px); }
+        .cta-note { color: var(--muted); font-size: 0.95rem; }
+
+        .kinds { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+        .kinds span {
+            font-size: 0.92rem;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            border-radius: 999px;
         }
 
-        .badges {
-            margin: 20px 0;
-        }
-
-        .badges img {
-            margin: 5px;
-            height: 20px;
-        }
-
-        .cta-buttons {
-            margin-top: 30px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 12px 30px;
-            margin: 10px;
-            background: white;
-            color: #667eea;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 2px solid white;
-        }
-
-        .btn-secondary:hover {
-            background: white;
-            color: #667eea;
-        }
-
-        .store-badge {
-            display: inline-block;
-            background: transparent;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            line-height: 0;
-        }
-
-        .store-badge:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-        }
-
-        .store-badge img {
-            display: block;
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: #667eea;
-            border: 2px solid #667eea;
-        }
-
-        .btn-outline:hover {
-            background: #667eea;
-            color: white;
-        }
-
-        /* Main Content */
-        main {
-            background: white;
-            border-radius: 12px 12px 0 0;
-            padding: 60px 20px;
-        }
-
-        section {
-            margin-bottom: 60px;
-        }
-
-        h2 {
-            font-size: 2em;
-            margin-bottom: 30px;
-            text-align: center;
-            color: #2c3e50;
-        }
-
-        /* Screenshots Carousel */
-        .carousel-container {
-            position: relative;
-            max-width: 800px;
-            margin: 30px auto;
+        .shot {
+            background: var(--panel);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
             overflow: hidden;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
+        .shot img { width: 100%; display: block; }
 
-        .carousel {
-            display: flex;
-            transition: transform 0.5s ease-in-out;
-        }
-
-        .screenshot-item {
-            min-width: 100%;
-            text-align: center;
-            padding: 20px;
-            background: #f8f9fa;
-        }
-
-        .screenshot-item img {
-            width: 100%;
-            max-width: 700px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        .screenshot-item p {
-            margin-top: 15px;
-            color: #333;
-            font-size: 1.1em;
-            font-weight: 500;
-        }
-
-        /* Carousel Controls */
-        .carousel-dots {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        .dot {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            margin: 0 6px;
-            background: #ccc;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .dot.active {
-            background: #667eea;
-            width: 30px;
-            border-radius: 6px;
-        }
-
-        .dot:hover {
-            background: #764ba2;
-        }
-
-        /* Features */
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-        }
-
-        .feature {
-            padding: 30px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-
-        .feature:hover {
-            background: #667eea;
-            color: white;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
-        }
-
-        .feature h3 {
+        /* Sections below the first screen */
+        section { padding: 72px 0; }
+        h2 {
+            font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+            font-size: clamp(1.7rem, 3vw, 2.3rem);
+            letter-spacing: -0.01em;
             margin-bottom: 10px;
-            font-size: 1.3em;
         }
+        .section-lead { color: var(--muted); font-size: 1.08rem; margin-bottom: 36px; }
 
-        .feature-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
+        .showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            overflow: hidden;
         }
+        .card .shot {
+            border-radius: 0;
+            box-shadow: none;
+            aspect-ratio: 650 / 560;
+            display: grid;
+            place-items: center;
+        }
+        .card .shot img { width: auto; max-width: 100%; max-height: 100%; }
+        .card-text { padding: 22px 26px 26px; }
+        .card-text h3 { font-size: 1.25rem; margin-bottom: 6px; }
+        .card-text p { color: var(--muted); }
 
-        /* Download Section */
-        .download-section {
-            text-align: center;
-            padding: 60px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+        .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+        .feature {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 22px;
+        }
+        .feature .icon {
+            width: 40px; height: 40px;
+            display: grid; place-items: center;
             border-radius: 12px;
-            margin: 40px 0;
+            background: var(--accent-soft);
+            font-size: 1.3rem;
+            margin-bottom: 14px;
         }
+        .feature h3 { font-size: 1.05rem; margin-bottom: 4px; }
+        .feature p { color: var(--muted); font-size: 0.95rem; }
 
-        .download-section h2 {
-            color: white;
-        }
-
-        .download-section .btn {
-            font-size: 1.2em;
-            padding: 15px 40px;
-            margin-top: 20px;
-        }
-
-        /* Footer */
-        footer {
+        .final {
             text-align: center;
-            padding: 40px 20px;
-            background: #2c3e50;
-            color: white;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 56px 28px;
+        }
+        .final .cta { justify-content: center; margin-top: 26px; }
+
+        footer {
+            padding: 36px 0 48px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+        footer a { text-decoration: none; }
+        footer a:hover { color: var(--text); }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: minmax(0, 1fr); min-height: auto; gap: 36px; padding: 24px 0 48px; }
+            .showcase { grid-template-columns: minmax(0, 1fr); }
+            .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
-        footer a {
-            color: #3498db;
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2em;
-            }
-
-            .tagline {
-                font-size: 1.1em;
-            }
-
-            .screenshots {
-                grid-template-columns: 1fr;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 520px) {
+            .wrap { padding: 0 16px; }
+            .features { grid-template-columns: minmax(0, 1fr); }
+            .cta img { height: 56px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="logo">
-                <img src="src/MyEverythingWidget.App/Assets/Square150x150Logo.scale-400.png" alt="My Everything Widget logo">
-            </div>
-            <h1>My Everything Widget</h1>
-            <p class="tagline">Everything you love, one click away</p>
-            <p>Your apps, favourite websites, notes and pictures, together on your desktop.</p>
-
-            <div class="badges">
-                <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT">
-                <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue.svg" alt="Platform: Windows 10 and 11">
-                <img src="https://img.shields.io/badge/.NET-10.0-purple.svg" alt=".NET 10.0">
-                <img src="https://img.shields.io/badge/WinUI-3-brightgreen.svg" alt="WinUI 3">
-            </div>
-
-            <div style="margin: 30px 0;">
-                <a href="https://apps.microsoft.com/detail/9NRSQN57C9FH" class="store-badge">
-                    <img src="https://get.microsoft.com/images/en-us%20light.svg" alt="Get it from Microsoft Store" style="height: 54px;">
-                </a>
-            </div>
-
-            <div class="cta-buttons">
-                <a href="https://github.com/melihcelenk/MyEverythingWidget" class="btn">View on GitHub</a>
-                <a href="https://github.com/melihcelenk/MyEverythingWidget/releases" class="btn btn-secondary">Download Release</a>
-            </div>
+    <div class="wrap">
+        <header class="top">
+            <a class="brand" href="#">
+                <img src="src/MyEverythingWidget.App/Assets/Square44x44Logo.targetsize-48.png" alt="">
+                My Everything Widget
+            </a>
+            <a class="top-link" href="https://github.com/melihcelenk/MyEverythingWidget">GitHub</a>
         </header>
 
-        <!-- Main Content -->
         <main>
-            <!-- Screenshots Carousel -->
-            <section id="screenshots">
-                <h2>📸 Screenshots</h2>
-                <div class="carousel-container">
-                    <div class="carousel" id="carousel">
-                        <div class="screenshot-item">
-                            <img src="docs/images/store-1.png" alt="Apps, websites, notes and photos on one widget">
-                            <p>Apps, websites, notes and photos on one small widget</p>
-                        </div>
-                        <div class="screenshot-item">
-                            <img src="docs/images/store-2.png" alt="Copy a picture, text or link and press Ctrl+V">
-                            <p>Copy a picture, text or link and press Ctrl+V: saved in a second</p>
-                        </div>
-                        <div class="screenshot-item">
-                            <img src="docs/images/store-3.png" alt="A small icon that opens the widget">
-                            <p>Tuck it into a small icon that stays on top</p>
-                        </div>
+            <section class="hero" aria-label="My Everything Widget">
+                <div>
+                    <span class="eyebrow">Free for Windows 10 and 11</span>
+                    <h1>Everything you love, <span>one click away</span></h1>
+                    <p class="lead">Your apps, favourite websites, notes and pictures in one small widget on your desktop.</p>
+                    <div class="cta">
+                        <a href="https://apps.microsoft.com/detail/9NRSQN57C9FH" aria-label="Get it from the Microsoft Store">
+                            <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft">
+                        </a>
+                        <span class="cta-note">No account. Everything stays on your PC.</span>
+                    </div>
+                    <div class="kinds" aria-label="What it holds">
+                        <span>🧩 Apps</span>
+                        <span>🌐 Websites</span>
+                        <span>📝 Notes</span>
+                        <span>🖼️ Pictures</span>
                     </div>
                 </div>
-                <div class="carousel-dots" id="dots">
-                    <span class="dot active" onclick="currentSlide(0)"></span>
-                    <span class="dot" onclick="currentSlide(1)"></span>
-                    <span class="dot" onclick="currentSlide(2)"></span>
+                <div class="shot">
+                    <img src="docs/images/site/hero.png" alt="The widget with apps, a photo, a note and websites">
                 </div>
             </section>
 
-            <!-- Features -->
-            <section id="features">
-                <h2>✨ Features</h2>
+            <section aria-labelledby="see-title">
+                <h2 id="see-title">Made for the things you reach for all day</h2>
+                <p class="section-lead">Paste anything into it, tuck it away, open it again in one click.</p>
+                <div class="showcase">
+                    <article class="card">
+                        <div class="shot"><img src="docs/images/site/paste.png" alt="A picture, text and a link pasted into the widget"></div>
+                        <div class="card-text">
+                            <h3>Copy it. Ctrl+V. Saved.</h3>
+                            <p>Copy a picture, some text or a web link and press Ctrl+V on the widget. Right-click a picture to copy it again or edit it in Paint.</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <div class="shot"><img src="docs/images/site/compact.png" alt="The widget folded into a small icon that stays on top"></div>
+                        <div class="card-text">
+                            <h3>Always at hand, always on top</h3>
+                            <p>Fold the widget into a small icon on your desktop. Click it to open everything again.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section aria-labelledby="features-title">
+                <h2 id="features-title">Everything it does</h2>
+                <p class="section-lead">Small, fast and simple.</p>
                 <div class="features">
-                    <div class="feature">
-                        <div class="feature-icon">🚀</div>
-                        <h3>Apps and Folders</h3>
-                        <p>Open your programs, Store apps and folders with one click, each with its own icon</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🌐</div>
-                        <h3>Websites</h3>
-                        <p>Keep your favourite sites on the desktop, shown with their own site icon</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">📝</div>
-                        <h3>Notes</h3>
-                        <p>Keep the text you use every day and copy it back with one click</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🖼️</div>
-                        <h3>Pictures</h3>
-                        <p>See a picture large, copy it again or edit it in Paint</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">⌨️</div>
-                        <h3>Ctrl+V</h3>
-                        <p>Paste a picture, some text or a web link and it lands on the widget</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🗂️</div>
-                        <h3>Tabs</h3>
-                        <p>Group your cards in tabs for work, home or anything else</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔝</div>
-                        <h3>Compact Icon</h3>
-                        <p>Shrink the widget to a small icon that stays on top, and open it with one click</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔒</div>
-                        <h3>Private</h3>
-                        <p>Everything stays on your PC; no account and no sign-in</p>
-                    </div>
+                    <div class="feature"><div class="icon">🧩</div><h3>Apps and folders</h3><p>Open programs, Store apps and folders with one click, each with its own icon.</p></div>
+                    <div class="feature"><div class="icon">🌐</div><h3>Websites</h3><p>Keep your favourite sites on the desktop with their own site icon.</p></div>
+                    <div class="feature"><div class="icon">📝</div><h3>Notes</h3><p>Keep the text you use every day and copy it back with one click.</p></div>
+                    <div class="feature"><div class="icon">🖼️</div><h3>Pictures</h3><p>See a picture large, copy it again or edit it in Paint.</p></div>
+                    <div class="feature"><div class="icon">⌨️</div><h3>Ctrl+V</h3><p>Paste a picture, text or a link and it lands on the widget.</p></div>
+                    <div class="feature"><div class="icon">🗂️</div><h3>Tabs</h3><p>Group your cards for work, home or anything else.</p></div>
+                    <div class="feature"><div class="icon">📌</div><h3>Compact icon</h3><p>A small icon that stays on top and steps aside for full-screen videos.</p></div>
+                    <div class="feature"><div class="icon">🔒</div><h3>Private</h3><p>No account and no sign-in. Your data never leaves your PC.</p></div>
                 </div>
             </section>
 
-            <!-- Download Section -->
-            <div class="download-section">
-                <h2>🚀 Get Started</h2>
-                <p>Open source and free to use.</p>
-                <a href="https://apps.microsoft.com/detail/9NRSQN57C9FH" class="btn">Get it from Microsoft Store</a>
-            </div>
-
-            <!-- Additional Info -->
-            <section>
-                <h2>📚 Learn More</h2>
-                <div style="text-align: center;">
-                    <p style="margin-bottom: 20px;">
-                        <a href="https://github.com/melihcelenk/MyEverythingWidget#readme" class="btn">Documentation</a>
-                        <a href="https://github.com/melihcelenk/MyEverythingWidget/blob/master/docs/general/PRIVACY_POLICY.md" class="btn btn-outline">Privacy Policy</a>
-                    </p>
-                    <p style="color: #666;">
-                        Built with .NET 10 and WinUI 3 • Licensed under MIT License
-                    </p>
+            <section aria-label="Download">
+                <div class="final">
+                    <h2>Get your desktop in order</h2>
+                    <p class="section-lead">Free on the Microsoft Store, in 15 languages.</p>
+                    <div class="cta">
+                        <a href="https://apps.microsoft.com/detail/9NRSQN57C9FH" aria-label="Get it from the Microsoft Store">
+                            <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft">
+                        </a>
+                    </div>
                 </div>
             </section>
         </main>
 
-        <!-- Footer -->
         <footer>
-            <p>
-                Made with ❤️ by <a href="https://melihcelenk.com" target="_blank">Melih Celenk</a>
-            </p>
-            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">
-                © 2026 My Everything Widget •
-                <a href="https://github.com/melihcelenk/MyEverythingWidget">GitHub</a> •
-                <a href="https://github.com/melihcelenk/MyEverythingWidget/blob/master/docs/general/PRIVACY_POLICY.md">Privacy Policy</a>
-            </p>
+            <span>© 2026 Melih Çelenk · Open source under the MIT License · Built with WinUI 3 and .NET</span>
+            <nav>
+                <a href="https://github.com/melihcelenk/MyEverythingWidget">GitHub</a>
+                <a href="https://github.com/melihcelenk/MyEverythingWidget/releases">Releases</a>
+                <a href="https://github.com/melihcelenk/MyEverythingWidget/blob/master/docs/general/PRIVACY_POLICY.md">Privacy</a>
+                <a href="https://melihcelenk.com">melihcelenk.com</a>
+            </nav>
         </footer>
     </div>
-
-    <script>
-        // Carousel functionality
-        let currentSlideIndex = 0;
-        const carousel = document.getElementById('carousel');
-        const dots = document.querySelectorAll('.dot');
-        const totalSlides = 3;
-        let autoSlideInterval;
-
-        function showSlide(index) {
-            currentSlideIndex = index;
-
-            // Wrap around
-            if (currentSlideIndex >= totalSlides) {
-                currentSlideIndex = 0;
-            }
-            if (currentSlideIndex < 0) {
-                currentSlideIndex = totalSlides - 1;
-            }
-
-            // Move carousel
-            const offset = -currentSlideIndex * 100;
-            carousel.style.transform = `translateX(${offset}%)`;
-
-            // Update dots
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === currentSlideIndex);
-            });
-        }
-
-        function currentSlide(index) {
-            showSlide(index);
-            resetAutoSlide();
-        }
-
-        function nextSlide() {
-            showSlide(currentSlideIndex + 1);
-        }
-
-        function startAutoSlide() {
-            autoSlideInterval = setInterval(nextSlide, 5000); // 5 seconds
-        }
-
-        function resetAutoSlide() {
-            clearInterval(autoSlideInterval);
-            startAutoSlide();
-        }
-
-        // Start auto-sliding when page loads
-        window.addEventListener('DOMContentLoaded', () => {
-            startAutoSlide();
-        });
-
-        // Pause on hover
-        const carouselContainer = document.querySelector('.carousel-container');
-        carouselContainer.addEventListener('mouseenter', () => {
-            clearInterval(autoSlideInterval);
-        });
-        carouselContainer.addEventListener('mouseleave', () => {
-            startAutoSlide();
-        });
-    </script>
 </body>
 </html>
