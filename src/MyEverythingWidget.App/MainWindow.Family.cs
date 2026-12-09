@@ -109,8 +109,11 @@ public sealed partial class MainWindow
         }
     }
 
-    /// <summary>The icon was dragged: the members opened from it move along (MEW-5 Faz 4).</summary>
-    private async void MoveFamilyMembersAlong() => await Family.FollowAsync(IconBounds());
+    /// <summary>
+    /// Sends the members opened from the icon to its side again: after the icon was dragged (Faz 4), after the widget
+    /// opened or closed (S06), and when a member connects (a message sent before it connected is lost).
+    /// </summary>
+    internal async void MoveFamilyMembersAlong() => await Family.FollowAsync(IconBounds());
 
     /// <summary>The icon hid for a full-screen app or came back: the members opened from it do the same.</summary>
     private async void HideFamilyMembers(bool hidden) => await Family.SetHiddenAsync(hidden);

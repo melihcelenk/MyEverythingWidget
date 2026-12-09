@@ -90,6 +90,9 @@ public sealed partial class App : Application, IDisposable
 
         _mainWindow = new MainWindow(mainViewModel, boardViewModel, new ShellAppsSource(), family);
         _mainWindow.Closed += (_, _) => _ = _familyHub?.DisposeAsync().AsTask();
+
+        // A member that connects late (it looks for the hub every few seconds) gets its current place.
+        familyHub.MemberConnected += (_, _) => _dispatcherQueue?.TryEnqueue(() => _mainWindow?.MoveFamilyMembersAlong());
         _mainWindow.RestartRequested += (_, _) => _dispatcherQueue?.TryEnqueue(DispatcherQueuePriority.Low, Restart);
         _mainWindow.Activate();
     }

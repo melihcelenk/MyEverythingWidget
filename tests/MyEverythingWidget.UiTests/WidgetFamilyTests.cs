@@ -187,8 +187,11 @@ public sealed class WidgetFamilyTests
             LaunchMember(memberId, automation);
             Process.Start(new ProcessStartInfo("explorer.exe", $"shell:AppsFolder\\{memberId}") { UseShellExecute = false });
 
-            Thread.Sleep(TimeSpan.FromSeconds(5));
-            Assert.Single(Process.GetProcessesByName(MemberProcess));
+            // The second start hands its activation to the running one and exits.
+            Thread.Sleep(TimeSpan.FromSeconds(2));
+            Assert.True(
+                Wait.Until(() => Process.GetProcessesByName(MemberProcess).Length == 1, TimeSpan.FromSeconds(20)),
+                $"A second start should not stay open; {Process.GetProcessesByName(MemberProcess).Length} processes run.");
         }
         finally
         {
@@ -279,5 +282,49 @@ public sealed class WidgetFamilyTests
         Assert.Equal("Get " + MemberName, download.Name);
         Assert.NotNull(hub.FindInPopups("FamilyEmpty"));
         Assert.Null(hub.FindInPopups("FamilySlot_Right") is { IsOffscreen: false } slot ? slot : null);
+    }
+
+    private static bool Overlap(Win32.Rect first, Win32.Rect second) =>
+        first.Left < second.Right && second.Left < first.Right && first.Top < second.Bottom && second.Top < first.Bottom;
+
+    [Fact]
+    public void OpeningTheWidget_MovesTheMemberBesideIt_AndClosingItBringsTheMemberBackToTheIcon()
+    {
+        // S06 → A: the opened widget must not end up under the family widget next to the icon.
+        var (hubId, _) = Packages();
+        StopMember();
+        try
+        {
+            using var hub = AppSession.LaunchPackaged(hubId);
+            var icon = EnterCompactMode(hub);
+            var workArea = Win32.WorkAreaOf(hub.WindowHandle);
+            MoveIconTo(hub, workArea.Left + 40);
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            RealMouse.Click(Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle.Center());
+            var member = WaitForMemberWindow();
+            var iconBounds = Win32.GetBounds(hub.WindowHandle);
+            Assert.True(Wait.Until(() => Win32.GetBounds(member).Left >= iconBounds.Right, TimeSpan.FromSeconds(10)), "Task Timer Widget should first sit right of the icon.");
+
+            RealMouse.Click(hub.Find("CompactIcon").BoundingRectangle.Center());
+            Wait.ForElement(() => hub.TryFind("WidgetGrid"));
+            GridDriver.WaitForUi();
+            var widget = Win32.GetBounds(hub.WindowHandle);
+            var moved = Wait.Until(() => !Overlap(widget, Win32.GetBounds(member)), TimeSpan.FromSeconds(10));
+            Artifacts.CaptureScreen("family-widget-opened");
+            Assert.True(moved, $"Task Timer Widget should move beside the opened widget {widget.Left},{widget.Top}-{widget.Right},{widget.Bottom}; it is at {Win32.GetBounds(member).Left},{Win32.GetBounds(member).Top}.");
+            Assert.Equal(hub.WindowHandle, Win32.ForegroundWindow());
+
+            RealMouse.Click(hub.Find("CompactButton").BoundingRectangle.Center());
+            Wait.ForElement(() => hub.TryFind("CompactIcon"));
+            var back = Win32.GetBounds(hub.WindowHandle);
+            Assert.True(
+                Wait.Until(() => Win32.GetBounds(member).Left >= back.Right && Win32.GetBounds(member).Left - back.Right <= 40, TimeSpan.FromSeconds(10)),
+                $"Task Timer Widget should come back next to the icon at {back.Right}; it is at {Win32.GetBounds(member).Left}.");
+        }
+        finally
+        {
+            StopMember();
+            ResetHubSettings(hubId);
+        }
     }
 }

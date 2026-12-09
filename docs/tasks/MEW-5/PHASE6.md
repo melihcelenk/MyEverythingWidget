@@ -27,7 +27,7 @@ ve yayını kapsar.
 | 6.2 | Kullanıcı aileyi dener ve yayını onaylar. | ⏳ Bekliyor (kullanıcı) |
 | 6.3 | İki repoda PR açılır ve birleştirilir. | ⏳ Bekliyor (6.2) |
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
-| 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🔴 Bloke (S06 kararı) |
+| 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
 
 ## Nasıl kontrol edilir
 
@@ -36,8 +36,7 @@ ve yayını kapsar.
 
 ## Kalan
 
-- **6.5:** S06 kararı.
-- **6.2–6.4:** Kullanıcının onayı; 6.5 bitmeden yayın yapılmaz.
+- **6.2–6.4:** Kullanıcının onayı.
 
 ## Ayrıntılar
 
@@ -84,10 +83,16 @@ ve yayını kapsar.
 - **Problem:** Gereksinim (T20): MEW açıldığında yanındaki aile widget'ının üstüne binmesi ve onun altında kalması
   çözülür. Neden: iki pencere de her zaman üstte, en son öne gelen üstte kalıyor; widget simgenin ekranın içine
   bakan köşesinden büyüyor.
-- **Çözüm:** S06'da karar bekleniyor (öneri A: üyeler açılan widget'ın yanına kayar, MEW öne gelir).
-- **Dosyalar:** —
-- **Testler:** —
-- **Durum:** 🔴 Bloke.
+- **Çözüm (S06 → A):** Kompakt simge açılınca ve kapanınca (`ApplyLayoutMode`), simgeden açılmış üyelere yeni konum
+  gönderilir; üyeler açılan widget'ın aynı kenarına kayar, simgeye dönünce simgenin yanına döner. Açılan widget öne
+  gelir. Bir üye MEW'e bağlandığı anda güncel konumunu alır (bağlanmadan gönderilen konum kayboluyordu).
+- **Dosyalar:** `src/MyEverythingWidget.App/MainWindow.xaml.cs`, `MainWindow.Family.cs`, `App.xaml.cs`,
+  `tests/MyEverythingWidget.UiTests/WidgetFamilyTests.cs`
+- **Testler:** Sandbox: yeni test önce kırmızı, sonra yeşil; `WidgetFamilyTests` + `PackagedAppTests` + `AppItemTests`
+  17 testten 16'sı geçti. Kalan `AppItemTests.IconDialog_OpensAgain(Browse)` tek başına 6/6 geçiyor (sıraya bağlı,
+  MEW-4'ten kalan kararsız test; aile koduyla ilgisi yok). Tüm paket (131) bir önceki koşuda bu düzeltmeden önce
+  koşuldu. `SecondStartOfTheMember` sabit 5 sn yerine ikinci başlatmanın kapanmasını bekliyor.
+- **Durum:** 🟢 Tamamlandı.
 
 ### Doğrulanmayan / dikkat edilmesi gereken
 

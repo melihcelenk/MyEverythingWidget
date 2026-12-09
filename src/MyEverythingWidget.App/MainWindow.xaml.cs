@@ -226,6 +226,14 @@ public sealed partial class MainWindow : Window
                 new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "Square44x44Logo.targetsize-48.png")));
             CompactIcon.Focus(FocusState.Programmatic);
         }
+        else
+        {
+            // S06 → A: the opened widget comes in front of the family widgets placed next to its icon.
+            Activate();
+        }
+
+        // The family widgets placed next to the icon move beside the opened widget, and back next to the icon.
+        MoveFamilyMembersAlong();
     }
 
     /// <summary>
