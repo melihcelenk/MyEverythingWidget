@@ -32,7 +32,7 @@ ve yayını kapsar.
 | 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (iki kopya kurulu; kullanıcı aileyi deniyor) |
 | 6.8 | Bir aile widget'ı açıkken sağ tık menüsü onun altında kalmaz. | 🟡 Kısmi (testler yeşil; kullanıcı deniyor) |
 | 6.9 | Task Timer: boş ekran cümlesi sığar, Hakkında bağlantıları üzerine gelince görünür kalır, melihcelenk.com bağlantısı eklenir. | 🟡 Kısmi (kullanıcı deniyor) |
-| 6.10 | Task Timer issue #18 (uzaklaşma, kapanma/uyku) ve ayarlar düğmesi → Task Timer `docs/tasks/TTW-18/MAIN_TODO.md`. | 🔴 Bloke (TTW-18 S01–S03 ve plan onayı) |
+| 6.10 | Task Timer issue #18 (uzaklaşma, kapanma/uyku) ve ayarlar düğmesi → Task Timer `docs/tasks/TTW-18/MAIN_TODO.md`. | 🔴 Bloke (S11–S13 ve plan onayı) |
 
 ## Nasıl kontrol edilir
 
