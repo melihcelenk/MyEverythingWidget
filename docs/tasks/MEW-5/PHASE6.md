@@ -32,7 +32,7 @@ ve yayını kapsar.
 | 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (iki kopya kurulu; kullanıcı aileyi deniyor) |
 | 6.8 | Bir aile widget'ı açıkken sağ tık menüsü onun altında kalmaz. | 🟡 Kısmi (testler yeşil; kullanıcı deniyor) |
 | 6.9 | Task Timer: boş ekran cümlesi sığar, Hakkında bağlantıları üzerine gelince görünür kalır, melihcelenk.com bağlantısı eklenir. | 🟡 Kısmi (kullanıcı deniyor) |
-| 6.10 | Task Timer issue #18 (uzaklaşma, kapanma/uyku) ve ayarlar düğmesi → Task Timer `docs/tasks/TTW-18/MAIN_TODO.md`. | 🔴 Bloke (plan onayı; S11–S13 cevaplandı) |
+| 6.10 | Task Timer issue #18 (uzaklaşma, kapanma/uyku) ve ayarlar düğmesi → Task Timer `docs/tasks/TTW-18/MAIN_TODO.md`. | 🟡 Kodlandı, kullanıcı denemesi bekliyor |
 
 ## Nasıl kontrol edilir
 
@@ -214,3 +214,23 @@ ve yayını kapsar.
 ### Referanslar
 
 - `MAIN_TODO.md` → 🎯 Faz Özetleri → Faz 6
+
+## 6.10 Task Timer issue #18 — uzaklaşma, kapanma ve uyku
+
+- **Gereksinim (T60):** Issue #18 çözülür; MEW'deki gibi bir ayarlar düğmesi ve "şu kadar süre bilgisayar başında
+  değilsem görevi durdur" ayarı eklenir; keylogger yöntemi kullanılmaz.
+- **Gereksinim (T62):** Üç faz yapılır; ekran görüntüleri orantı ve UI standartları için incelenir.
+- **Kararlar:** S11 B (durduğu ana kadar sayılır), S12 A (kendiliğinden devam etmez, kartta not), S13 A (varsayılan
+  kapalı, 5 dakika, ayar açıkken kilit hemen durdurur).
+- **Yapılan:** Task Timer `feature/TTW-18-afk-shutdown` (`46c33e4`); ayrıntı Task Timer `docs/tasks/TTW-18/MAIN_TODO.md`.
+- **Testler:** Task Timer birim testleri 48/48; Sandbox'ta uzaklaşma uçtan uca (1 dakika → görev 60. saniyede durdu,
+  not göründü, `tasks.json` 60 sn ve `isRunning: false`, `.bak` yedeği paket klasöründe oluştu); widget ailesi UI
+  testleri 8/8.
+- **UI incelemesi:** İlk denemede dişli alt sırada `+`'ya yapışık ve sağa yığılmıştı, aç/kapa Windows dilinde
+  "Açık/Kapalı" yazıyordu; dişli başlık çubuğuna alındı, "On/Off" yapıldı.
+  `screens/ttw18-settings-hover.png`, `screens/ttw18-settings-on.png`, `screens/ttw18-paused-away.png`,
+  `screens/ttw18-restarted.png`.
+- **Deneme:** Task Timer Store kopyası 1.1.93 kullanıcının bilgisayarına kuruldu; uyku/kilit/kapanma dinleyicisi
+  açılışta kayıtlı. Gerçek uyku, kilit ve Windows kapanması Sandbox'ta denenemedi; kullanıcının bilgisayarında
+  denenecek.
+
