@@ -13,6 +13,14 @@
 .PARAMETER OutputDirectory
     Where the package folder is written; defaults to tmp\member-msix.
 
+.PARAMETER StoreCopy
+    Builds the member as the Store builds it (its Store identity, Windows App SDK from the Store, not self-contained)
+    and signs it with the local test certificate, to try the exact Store package on this PC before submitting. Use
+    with -Version so that the Store's own release replaces it later.
+
+.PARAMETER Version
+    Overrides the package version for this build only.
+
 .PARAMETER LocalSigned
     Builds a copy to try on this PC instead of the sandbox package: Windows here does not install an unsigned package
     that the hub opens through a protocol. The copy is named MelihCelenk.TaskTimerWidget.Dev (so it installs next to
@@ -28,7 +36,9 @@
 param(
     [string] $MemberRepository = "",
     [string] $OutputDirectory = "",
-    [switch] $LocalSigned
+    [switch] $LocalSigned,
+    [switch] $StoreCopy,
+    [string] $Version = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,7 +59,15 @@ $manifestPath = Join-Path (Split-Path -Parent $project) "Package.appxmanifest"
 $originalManifest = [System.IO.File]::ReadAllBytes($manifestPath)
 try {
     [xml] $manifest = [System.IO.File]::ReadAllText($manifestPath)
-    if ($LocalSigned) {
+    if ($Version) {
+        $manifest.Package.Identity.Version = $Version
+    }
+
+    if ($StoreCopy) {
+        # The manifest already carries the Store identity; it is kept as it is.
+        $identity = Get-Content (Join-Path $repoRoot "src\MyEverythingWidget.App\StoreIdentity.json") -Raw | ConvertFrom-Json
+    }
+    elseif ($LocalSigned) {
         $identity = Get-Content (Join-Path $repoRoot "src\MyEverythingWidget.App\StoreIdentity.json") -Raw | ConvertFrom-Json
         $manifest.Package.Identity.Name = $manifest.Package.Identity.Name + ".Dev"
         $manifest.Package.Identity.Publisher = $identity.publisher
@@ -60,10 +78,11 @@ try {
     }
     $manifest.Save($manifestPath)
 
+    $selfContained = if ($StoreCopy) { "false" } else { "true" }
     dotnet publish $project `
         -c Release -r win-x64 -p:Platform=x64 `
-        -p:SelfContained=true `
-        -p:WindowsAppSDKSelfContained=true `
+        -p:SelfContained=$selfContained `
+        -p:WindowsAppSDKSelfContained=$selfContained `
         -p:GenerateAppxPackageOnBuild=true `
         -p:AppxBundle=Never `
         -p:AppxPackageSigningEnabled=false `
@@ -78,7 +97,7 @@ finally {
 
 $package = Get-ChildItem -Path $OutputDirectory -Recurse -Filter "*.msix" | Select-Object -First 1
 if (-not $package) { throw "No .msix produced under $OutputDirectory" }
-if ($LocalSigned) {
+if ($LocalSigned -or $StoreCopy) {
     $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
         Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
     if (-not $signTool) { throw "signtool.exe not found; install the Windows SDK." }

@@ -12,6 +12,10 @@
 .PARAMETER OutputDirectory
     Where the package folder is written; defaults to tmp\msix.
 
+.PARAMETER Version
+    Overrides the package version for this build only, for example 1.1.90.0 for a local test copy that the Store's
+    next release (with a higher version) replaces. Without it the manifest (or, with -Store, StoreIdentity.json) decides.
+
 .PARAMETER Store
     Builds the package for the Microsoft Store: the manifest gets the product identity and version from
     src\MyEverythingWidget.App\StoreIdentity.json for this build only and is restored afterwards. Without it the
@@ -27,7 +31,8 @@ param(
     [ValidateSet("x64", "ARM64")]
     [string] $Platform = "x64",
     [string] $OutputDirectory = "",
-    [switch] $Store
+    [switch] $Store,
+    [string] $Version = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -52,6 +57,12 @@ if ($Store) {
     $manifest.Package.Properties.PublisherDisplayName = $identity.publisherDisplayName
     $manifest.Save($manifestPath)
     Write-Host "==> Store identity: $($identity.name), $($identity.publisher), $($identity.version)"
+}
+if ($Version) {
+    [xml] $versioned = [System.IO.File]::ReadAllText($manifestPath)
+    $versioned.Package.Identity.Version = $Version
+    $versioned.Save($manifestPath)
+    Write-Host "==> Package version for this build: $Version"
 }
 
 try {

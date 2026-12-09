@@ -29,7 +29,7 @@ ve yayını kapsar.
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
 | 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
-| 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | ⏳ Bekliyor (S08 onayından sonra, gönderimden önce) |
+| 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (MEW kopyası kurulu; kullanıcı indirme düğmesini deniyor) |
 
 ## Nasıl kontrol edilir
 
@@ -128,9 +128,19 @@ ve yayını kapsar.
      küçültme, MEW kapanınca geri gelme.
   3. Deneme paketi `MelihCelenk.TaskTimerWidget.Dev` kaldırılır.
   Store'un sonra yayımlayacağı paketler aynı kaynaktan, yalnız Store imzasıyla gelir.
-- **Dosyalar:** —
+  Gereksinim (T32): Bu deneme yapılır.
+- **Yapılan:**
+  - Deneme kopyaları **1.1.90.0** numarasıyla yapıldı: Store'daki 1.1.0'ın yerine geçer (veri korunur) ve Store'un
+    yayımlayacağı 1.2.0 sonra bunun üstüne kurulur. 1.2.0 ile denenseydi Store aynı numaralı paketi güncelleme olarak
+    kurmayabilirdi.
+  - `scripts/publish-msix.ps1 -Store -Version 1.1.90.0` ve `scripts/sign-local-test.ps1` ile MEW; `scripts/build-member-msix.ps1
+    -StoreCopy -Version 1.1.90.0` ile Task Timer (Store kimliği, Windows App SDK Store'dan, yerel sertifikayla imzalı).
+  - `MelihCelenk.TaskTimerWidget.Dev` kaldırıldı; geliştirme MEW'i kapatıldı (iki hub aynı anda çalışmasın).
+  - Adım 1: MEW 1.1.90 kuruldu (Store'daki Task Timer 1.1.0 olduğu gibi). Kullanıcı indirme düğmesini deniyor.
+  - Adım 2 için Task Timer 1.1.90 paketi hazır: `tmp/member-store-test/…/TaskTimerWidget_1.1.90.0_x64.msix`.
+- **Dosyalar:** `scripts/publish-msix.ps1` (`-Version`), `scripts/build-member-msix.ps1` (`-StoreCopy`, `-Version`)
 - **Testler:** Kullanıcıyla birlikte, bu bilgisayarda.
-- **Durum:** ⏳ Bekliyor.
+- **Durum:** 🟡 Kısmi.
 
 ### Doğrulanmayan / dikkat edilmesi gereken
 
