@@ -29,6 +29,7 @@ ve yayını kapsar.
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
 | 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
+| 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | ⏳ Bekliyor (S08 onayından sonra, gönderimden önce) |
 
 ## Nasıl kontrol edilir
 
@@ -109,6 +110,27 @@ ve yayını kapsar.
 - **Testler:** Task Timer `MinimizedWindowTests` (6; önce 3 kırmızı); Sandbox `MinimizedMember_IsOnTheTaskbar_AndOpensNextToTheIconFromTheMenu`;
   aile + paketli uygulama testleri 7/7.
 - **Durum:** 🟢 Tamamlandı.
+
+### 6.7 — Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar.
+
+- **Mevcut durum:** Aile yalnız deneme paketleriyle denendi: Sandbox'ta imzasız paketler, bu bilgisayarda paketsiz
+  MEW ile `MelihCelenk.TaskTimerWidget.Dev`. İndirme düğmesinin görünmesi Sandbox'ta test edildi; tıklayınca Store'un
+  açılması hiç denenmedi (Sandbox'ta ağ yok, test düğmeye basmıyor). Birim testi yalnız doğru ürün kimliğinin
+  istendiğini doğruluyor.
+- **Problem:** Gereksinim (T31): Kurulu olmayan Task Timer'ın Store'a yönlendirilmesi ve Store'dan gelecek
+  sürümlerin birlikte çalışması, yayından önce gerçek paketlerle doğrulanır.
+- **Çözüm (plan):** Store'a gönderilecek 1.2.0 paketleri (Store kimliğiyle) `scripts/sign-local-test.ps1`'deki yerel
+  test sertifikasıyla imzalanıp bu bilgisayara kurulur; Store'daki 1.1.0 kurulumlar yerinde güncellenir, veri korunur.
+  Sıra:
+  1. Yalnız MEW 1.2.0 kurulu (Task Timer Store 1.1.0): menüde bilgi + "indir" düğmesi; düğme Store'da Task Timer
+     sayfasını açıyor.
+  2. Task Timer 1.2.0 kurulur: menüde Task Timer; açma, görev çubuğundan çekilme, kenara yerleşme, sürükleme,
+     küçültme, MEW kapanınca geri gelme.
+  3. Deneme paketi `MelihCelenk.TaskTimerWidget.Dev` kaldırılır.
+  Store'un sonra yayımlayacağı paketler aynı kaynaktan, yalnız Store imzasıyla gelir.
+- **Dosyalar:** —
+- **Testler:** Kullanıcıyla birlikte, bu bilgisayarda.
+- **Durum:** ⏳ Bekliyor.
 
 ### Doğrulanmayan / dikkat edilmesi gereken
 
