@@ -72,6 +72,7 @@ GitHub'da anlaşılır olması için çok repolu projelerde yaygın düzen kulla
 | 3 | MEW: aile üyelerini bulma, sağ tıkta dört yön, açma ve kenara yerleştirme | 🟢 Tamamlandı | 100% | `PHASE3.md` |
 | 4 | Birlikte hareket: hub sürüklenince üyeler kayar, tam ekranda birlikte gizlenir | 🟢 Tamamlandı | 100% | `PHASE4.md` |
 | 5 | Kurulu olmayan aile widget'ını indirmeye yönlendirme ve kurulu halin gösterimi | 🟢 Tamamlandı | 100% | `PHASE5.md` |
+| 6 | Kullanıcı onayı ve yayın: PR'lar, Store sürümleri | ⏳ Bekliyor (kullanıcı onayı) | 10% | `PHASE6.md` |
 
 <!-- Durum ikonları: 🟢 Tamamlandı | 🟡 Kısmi | ⏳ Bekliyor | 🔴 Bloke (bir karar ya da dış bağımlılık bekleniyor) -->
 
@@ -198,3 +199,9 @@ Hub sürüklenince yanına yerleşmiş üyeler de kayar; tam ekranda birlikte gi
 **Durum:** 🟢 Tamamlandı · **Tamamlanma:** 100% · **Ayrıntı:** [PHASE5.md](PHASE5.md)
 Kurulu olmayan aile widget'ları menüde "indir" düğmesiyle Store sayfasına yönlendiriyor; kurulu hal kullanıcının
 bilgisayarında hazırlanıp gösteriliyor.
+
+### ⏳ Faz 6 — Kullanıcı onayı ve yayın
+
+**Durum:** ⏳ Bekliyor (kullanıcı onayı) · **Tamamlanma:** 10% · **Ayrıntı:** [PHASE6.md](PHASE6.md)
+Geliştirme bitti ama hiçbir şey master'a ya da Store'a gitmedi. Kullanıcı denedikten ve onayladıktan sonra iki repoda
+PR açılır, birleştirilir ve iki uygulamanın yeni sürümleri Store'a gönderilir.
