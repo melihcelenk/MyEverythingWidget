@@ -1,6 +1,6 @@
 # Faz 7 — Tanıtım sayfasının yenilenmesi
 
-> **Durum:** 🟡 Kısmi (kullanıcının görmesi ve yayın onayı) · **Tamamlanma:** 80% · **Efor:** tahmin yazılmadı · **Task:** MEW-5
+> **Durum:** 🟡 Kısmi (yayın onayı bekleniyor) · **Tamamlanma:** 90% · **Efor:** tahmin yazılmadı · **Task:** MEW-5
 
 Uygulamanın GitHub Pages sayfası (https://melihcelenk.github.io/MyEverythingWidget/) yeniden tasarlandı. İlk ekranda,
 kaydırmadan: ne olduğu (başlık ve bir cümle), widget'ın ekran görüntüsü ve Microsoft Store düğmesi. Örnekler,
@@ -29,8 +29,8 @@ kaydırmadan: ne olduğu (başlık ve bir cümle), widget'ın ekran görüntüs�
 | # | Ne yapılıyor | Durum |
 |---|--------------|-------|
 | 7.1 | Sayfa yeniden tasarlanır: ilk ekranda görüntü ve Store düğmesi, teknik bilgiler altta. | 🟢 Tamamlandı |
-| 7.2 | Kullanıcı önizlemeyi görür ve onaylar. | ⏳ Bekliyor (kullanıcı) |
-| 7.3 | Sayfa `master`'a birleştirilerek yayınlanır. | ⏳ Bekliyor (7.2 ve Faz 6) |
+| 7.2 | Kullanıcı önizlemeyi görür ve onaylar. | 🟢 Tamamlandı |
+| 7.3 | Sayfa `master`'a birleştirilerek yayınlanır. | ⏳ Bekliyor (S08 yayın onayı) |
 
 ## Nasıl kontrol edilir
 
@@ -39,7 +39,7 @@ kaydırmadan: ne olduğu (başlık ve bir cümle), widget'ın ekran görüntüs�
 
 ## Kalan
 
-- **7.2–7.3:** Kullanıcının onayı; yayın `master`'a birleştirmeyle.
+- **7.3:** Yayın onayı (S08).
 
 ## Ayrıntılar
 
@@ -58,10 +58,10 @@ kaydırmadan: ne olduğu (başlık ve bir cümle), widget'ın ekran görüntüs�
 
 - **Mevcut durum:** Önizleme hazır.
 - **Problem:** Tasarım değişikliği kullanıcının onayıyla yayına çıkar.
-- **Çözüm:** —
+- **Çözüm:** Gereksinim (T30): Kullanıcı tanıtım sayfasının yeni tasarımını onayladı. Yayına çıkış ayrı onaya bağlı (S08).
 - **Dosyalar:** —
 - **Testler:** Kullanıcının gözü.
-- **Durum:** ⏳ Bekliyor.
+- **Durum:** 🟢 Tamamlandı.
 
 ### 7.3 — Sayfa `master`'a birleştirilerek yayınlanır.
 

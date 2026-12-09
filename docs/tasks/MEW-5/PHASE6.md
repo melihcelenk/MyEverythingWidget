@@ -24,7 +24,7 @@ ve yayını kapsar.
 | # | Ne yapılıyor | Durum |
 |---|--------------|-------|
 | 6.1 | Durum özetlenir ve geliştirme sürümü kullanıcının denemesi için yeniden açılır. | 🟢 Tamamlandı |
-| 6.2 | Kullanıcı aileyi dener ve yayını onaylar. | ⏳ Bekliyor (kullanıcı) |
+| 6.2 | Kullanıcı aileyi dener ve yayını onaylar. | 🟡 Kısmi (denedi ve düzeltmeleri onayladı; yayın onayı S08) |
 | 6.3 | İki repoda PR açılır ve birleştirilir. | ⏳ Bekliyor (6.2) |
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |

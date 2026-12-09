@@ -73,7 +73,7 @@ GitHub'da anlaşılır olması için çok repolu projelerde yaygın düzen kulla
 | 4 | Birlikte hareket: hub sürüklenince üyeler kayar, tam ekranda birlikte gizlenir | 🟢 Tamamlandı | 100% | `PHASE4.md` |
 | 5 | Kurulu olmayan aile widget'ını indirmeye yönlendirme ve kurulu halin gösterimi | 🟢 Tamamlandı | 100% | `PHASE5.md` |
 | 6 | Kullanıcı onayı ve yayın: PR'lar, Store sürümleri | ⏳ Bekliyor (kullanıcı onayı) | 10% | `PHASE6.md` |
-| 7 | Tanıtım sayfasının yenilenmesi | 🟡 Kısmi (kullanıcının görmesi ve yayın onayı) | 80% | `PHASE7.md` |
+| 7 | Tanıtım sayfasının yenilenmesi | 🟡 Kısmi (yayın onayı) | 90% | `PHASE7.md` |
 
 <!-- Durum ikonları: 🟢 Tamamlandı | 🟡 Kısmi | ⏳ Bekliyor | 🔴 Bloke (bir karar ya da dış bağımlılık bekleniyor) -->
 
@@ -209,6 +209,6 @@ PR açılır, birleştirilir ve iki uygulamanın yeni sürümleri Store'a gönde
 
 ### 🟡 Faz 7 — Tanıtım sayfasının yenilenmesi
 
-**Durum:** 🟡 Kısmi (kullanıcının görmesi ve yayın onayı) · **Tamamlanma:** 80% · **Ayrıntı:** [PHASE7.md](PHASE7.md)
+**Durum:** 🟡 Kısmi (yayın onayı) · **Tamamlanma:** 90% · **Ayrıntı:** [PHASE7.md](PHASE7.md)
 GitHub Pages sayfası yeniden tasarlandı: ilk ekranda ne olduğu, ekran görüntüsü ve Store düğmesi; teknik bilgiler en
 altta. Yayın `master`'a birleştirmeyle olur.
