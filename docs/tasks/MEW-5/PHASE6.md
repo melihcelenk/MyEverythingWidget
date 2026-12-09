@@ -29,7 +29,7 @@ ve yayını kapsar.
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
 | 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
-| 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (MEW kopyası kurulu; kullanıcı indirme düğmesini deniyor) |
+| 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (iki kopya kurulu; kullanıcı aileyi deniyor) |
 
 ## Nasıl kontrol edilir
 
@@ -137,7 +137,9 @@ ve yayını kapsar.
     -StoreCopy -Version 1.1.90.0` ile Task Timer (Store kimliği, Windows App SDK Store'dan, yerel sertifikayla imzalı).
   - `MelihCelenk.TaskTimerWidget.Dev` kaldırıldı; geliştirme MEW'i kapatıldı (iki hub aynı anda çalışmasın).
   - Adım 1: MEW 1.1.90 kuruldu (Store'daki Task Timer 1.1.0 olduğu gibi). Kullanıcı indirme düğmesini deniyor.
-  - Adım 2 için Task Timer 1.1.90 paketi hazır: `tmp/member-store-test/…/TaskTimerWidget_1.1.90.0_x64.msix`.
+  - Adım 1 sonucu: indirme düğmesi Store kopyasında çıktı (kullanıcı gördü).
+  - Adım 2: Task Timer 1.1.90 kopyası Store sürümünün yerine kuruldu; görevler korundu. Kullanıcı menüden açmayı
+    deniyor.
 - **Dosyalar:** `scripts/publish-msix.ps1` (`-Version`), `scripts/build-member-msix.ps1` (`-StoreCopy`, `-Version`)
 - **Testler:** Kullanıcıyla birlikte, bu bilgisayarda.
 - **Durum:** 🟡 Kısmi.
