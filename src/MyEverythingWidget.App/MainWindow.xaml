@@ -43,7 +43,7 @@
             <Style x:Key="FamilySlotBorderStyle" TargetType="Border">
                 <Setter Property="Padding" Value="12,8" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Background" Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
@@ -220,6 +220,31 @@
                IsLightDismissEnabled="True"
                ShouldConstrainToRootBounds="False">
             <Canvas x:Name="FamilyRing" AutomationProperties.AutomationId="FamilyMenu">
+                <!--
+                    The menu is a window of its own, above other widgets: the default button fill is see-through in the
+                    dark theme (6% white), so a widget under the menu showed through it (MEW-5 6.8). Solid fills instead.
+                -->
+                <Canvas.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <StaticResource x:Key="ButtonBackground" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SolidBackgroundFillColorQuarternaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SolidBackgroundFillColorSecondaryBrush" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <StaticResource x:Key="ButtonBackground" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SolidBackgroundFillColorQuarternaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SolidBackgroundFillColorSecondaryBrush" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <StaticResource x:Key="ButtonBackground" ResourceKey="SystemColorButtonFaceColorBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SystemColorHighlightTextColorBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SystemColorHighlightTextColorBrush" />
+                        </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </Canvas.Resources>
                 <Button x:Name="FamilyTop"
                         Style="{StaticResource FamilySlotButtonStyle}"
                         AutomationProperties.AutomationId="FamilySlot_Top"

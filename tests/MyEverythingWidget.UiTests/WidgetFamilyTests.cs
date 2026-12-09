@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Capturing;
 using FlaUI.UIA3;
 using MyEverythingWidget.UiTests.Infrastructure;
 using Wait = MyEverythingWidget.UiTests.Infrastructure.Wait;
@@ -389,9 +390,18 @@ public sealed class WidgetFamilyTests
             GridDriver.WaitForUi();
 
             // Each round: open the menu, check it is on top, then use it to bring Task Timer Widget to the front.
-            // From the second round on it is the user's case: the member came to the front while MEW stayed active.
-            for (var round = 1; round <= 3; round++)
+            // Round 2: the member came to the front while MEW stayed active. Rounds 3 and 4: the user worked in
+            // Task Timer Widget first, so it is the active window when the icon is right-clicked.
+            for (var round = 1; round <= 4; round++)
             {
+                if (round >= 3)
+                {
+                    var bounds = Win32.GetBounds(member);
+                    RealMouse.Click(new System.Drawing.Point((bounds.Left + bounds.Right) / 2, (bounds.Top + bounds.Bottom) / 2));
+                    Assert.True(Wait.Until(() => Win32.ForegroundWindow() == member, TimeSpan.FromSeconds(10)), $"Round {round}: clicking Task Timer Widget should make it the active window.");
+                    GridDriver.WaitForUi();
+                }
+
                 RealMouse.RightClick(icon.BoundingRectangle.Center());
                 var slot = Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right"));
                 GridDriver.WaitForUi();
@@ -400,7 +410,7 @@ public sealed class WidgetFamilyTests
                 var slotCenter = slot.BoundingRectangle.Center();
                 var memberBounds = Win32.GetBounds(member);
                 Assert.True(slotCenter.X >= memberBounds.Left && slotCenter.X < memberBounds.Right && slotCenter.Y >= memberBounds.Top && slotCenter.Y < memberBounds.Bottom, "The slot should overlap Task Timer Widget, or the check proves nothing.");
-                Assert.True(hub.ProcessId == Win32.ProcessAt(slotCenter), $"Round {round}: the menu should be above Task Timer Widget.");
+                Assert.True(hub.ProcessId == Win32.ProcessAt(slotCenter), $"Round {round}: the menu should be above Task Timer Widget. On top there: {Win32.DescribeAt(slotCenter)}");
 
                 RealMouse.Click(slotCenter);
                 Assert.True(Wait.Until(() => Win32.ProcessAt(slotCenter) == Win32.ProcessOf(member), TimeSpan.FromSeconds(10)), $"Round {round}: Task Timer Widget should come to the front.");
@@ -412,5 +422,59 @@ public sealed class WidgetFamilyTests
             StopMember();
             ResetHubSettings(hubId);
         }
+    }
+
+    [Fact]
+    public void MenuInDarkTheme_HidesTheMemberBehindIt()
+    {
+        // 6.8 (T49): in the dark theme the menu button was nearly see-through, so Task Timer Widget under it showed
+        // through and the menu looked as if it lay behind. Over the member, the button must be dark and solid.
+        var (hubId, _) = Packages();
+        StopMember();
+        ResetHubSettings(hubId);
+        WriteHubSettings(hubId, """{ "theme": "Dark" }""");
+        try
+        {
+            using var hub = AppSession.LaunchPackaged(hubId);
+            var icon = EnterCompactMode(hub);
+            var workArea = Win32.WorkAreaOf(hub.WindowHandle);
+            MoveIconTo(hub, workArea.Left + (workArea.Width / 2));
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            RealMouse.Click(Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle.Center());
+            var member = WaitForMemberWindow();
+            var iconBounds = Win32.GetBounds(hub.WindowHandle);
+            Assert.True(Wait.Until(() => Win32.GetBounds(member).Left >= iconBounds.Right, TimeSpan.FromSeconds(10)), "Task Timer Widget should open next to the icon.");
+            GridDriver.WaitForUi();
+
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            var slot = Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle;
+            RealMouse.MoveTo(new System.Drawing.Point(iconBounds.Left - 40, iconBounds.Top - 40));
+            GridDriver.WaitForUi();
+            Artifacts.CaptureScreen("family-menu-dark");
+
+            // A row inside the button's top padding, above its text, where the button lies over the member.
+            var memberLeft = Win32.GetBounds(member).Left;
+            var row = slot.Top + 4;
+            using var screen = Capture.Screen().Bitmap;
+            var samples = Enumerable.Range(Math.Max(slot.Left, memberLeft) + 10, Math.Max(1, slot.Right - Math.Max(slot.Left, memberLeft) - 20))
+                .Select(x => screen.GetPixel(x, row))
+                .ToList();
+            var brightness = samples.Average(colour => colour.GetBrightness());
+            Assert.True(brightness < 0.4, $"The menu button over Task Timer Widget should be dark and solid; its brightness is {brightness:0.00}.");
+        }
+        finally
+        {
+            StopMember();
+            ResetHubSettings(hubId);
+        }
+    }
+
+    private static void WriteHubSettings(string hubUserModelId, string json)
+    {
+        var folder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Packages", hubUserModelId.Split('!')[0], "LocalState");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "settings.json"), json);
     }
 }

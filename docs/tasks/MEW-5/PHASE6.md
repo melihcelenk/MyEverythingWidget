@@ -158,12 +158,27 @@ ve yayını kapsar.
 - **Çözüm:** S10 → A. Menü açılmadan önce MEW penceresi, etkinleştirilmeden her zaman üstte duran pencerelerin en
   üstüne alınıyor (`SetWindowPos`, `HWND_TOPMOST`, `SWP_NOACTIVATE`); menü ona bağlı olduğu için onunla birlikte
   üste çıkıyor.
-- **Dosyalar:** `src/MyEverythingWidget.App/MainWindow.Family.cs`, `src/MyEverythingWidget.App/Interop/NativeMethods.cs`
+- **Dosyalar:** `src/MyEverythingWidget.App/MainWindow.Family.cs`, `src/MyEverythingWidget.App/Interop/NativeMethods.cs`,
+  `src/MyEverythingWidget.App/MainWindow.xaml`
 - **Testler:** `WidgetFamilyTests.MenuOpenedAgain_IsAboveTheMemberOpenedNextToTheIcon` (Sandbox): Task Timer simgenin
   yanında açılır; üç tur boyunca menü açılır, menü düğmesinin olduğu noktadaki pencerenin MEW'e ait olduğu kontrol
   edilir, düğmeyle Task Timer öne getirilir. Kırmızı: 2. turda menü Task Timer'ın altında. Düzeltmeden sonra yeşil;
   bütün aile testleri yeşil (biri ilk koşuda uygulama açılışında UIA zaman aşımına düştü, tek başına yeşil).
 - **Deneme:** Düzeltilmiş MEW Store kopyası 1.1.91 olarak kullanıcının bilgisayarına kuruldu.
+  Kullanıcının denemesinde menü yine Task Timer'ın altında kaldı (T43): kullanıcı önce Task Timer'da çalışmıştı, yani
+  sağ tık anında etkin pencere Task Timer'dı; test bu durumu denemiyordu. Teste Task Timer'a tıklanan 3. ve 4. turlar
+  eklendi.
+- **Kayıt (T49):** Kullanıcının bilgisayarında menü açıkken pencere sırası: menü penceresi → MEW → Task Timer; yani menü
+  üstte. Asıl neden görünüm: kullanıcı MEW'i koyu temada kullanıyor ve düğmenin arka planı (WinUI varsayılan düğme
+  dolgusu) koyu temada neredeyse saydam; altındaki açık gri Task Timer düğmenin içinden görünüyor ve düğme "arkada"
+  gibi duruyor. Sandbox açık temada olduğu için düğme orada opak beyaz.
+- **Düzeltme 2:** Menü düğmeleri ve "indir" kartı temanın opak dolgularını kullanır (`SolidBackgroundFillColor*`;
+  yüksek kontrastta sistem renkleri). Test: `WidgetFamilyTests.MenuInDarkTheme_HidesTheMemberBehindIt` MEW'i koyu
+  temada açar ve Task Timer'ın üstüne düşen düğme bölgesinin parlaklığını ölçer. Kırmızı: 0,82 (düğme beyaz Task
+  Timer'ın üstünde görünmez); düzeltmeden sonra yeşil. Beklenen görünüm: `screens/6.8-menu-dark.png` (koyu tema),
+  `screens/6.8-menu-light.png` (açık tema, Task Timer etkinken sağ tık). Düzeltilmiş MEW Store kopyası 1.1.92 olarak
+  kullanıcının bilgisayarına kuruldu.
+- Gereksinim (T45): Kullanıcıya deneme verilmeden önce beklenen sonuç Sandbox ekran görüntüsüyle gösterilir.
 - **Durum:** 🟡 Kısmi (kullanıcı deniyor).
 
 ### Doğrulanmayan / dikkat edilmesi gereken

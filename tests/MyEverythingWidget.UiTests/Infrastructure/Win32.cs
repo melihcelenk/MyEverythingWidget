@@ -42,6 +42,17 @@ internal static partial class Win32
         return (int)processId;
     }
 
+    /// <summary>The window on top at <paramref name="point"/>: its process, class and whether it is always on top.</summary>
+    public static string DescribeAt(System.Drawing.Point point)
+    {
+        var window = WindowFromPoint(new NativePoint { X = point.X, Y = point.Y });
+        var root = GetAncestor(window, RootAncestor);
+        var name = new char[256];
+        var length = GetClassName(root, name, name.Length);
+        var topmost = IsTopmost(root);
+        return $"process {ProcessOf(root)}, class {new string(name, 0, length)}, topmost {topmost}";
+    }
+
     /// <summary>The id of the process that owns <paramref name="window"/>.</summary>
     public static int ProcessOf(nint window)
     {
@@ -141,6 +152,13 @@ internal static partial class Win32
     private static partial bool IsWindowVisible(nint window);
 
     private const int MinimizeCommand = 6;
+
+    private const uint RootAncestor = 2;
+    [LibraryImport("user32.dll")]
+    private static partial nint GetAncestor(nint window, uint flags);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int GetClassName(nint window, [Out] char[] name, int length);
 
     [LibraryImport("user32.dll")]
     private static partial nint WindowFromPoint(NativePoint point);
