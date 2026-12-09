@@ -34,6 +34,11 @@ internal static partial class Win32
 
     public static bool IsVisible(nint window) => IsWindowVisible(window);
 
+    /// <summary>Minimizes the window as its minimize button would.</summary>
+    public static void Minimize(nint window) => ShowWindow(window, MinimizeCommand);
+
+    public static bool IsMinimized(nint window) => IsIconic(window);
+
     /// <summary>Screen position of the window's client area top-left corner (what the user sees as the window corner).</summary>
     public static System.Drawing.Point ClientOrigin(nint window)
     {
@@ -119,6 +124,16 @@ internal static partial class Win32
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool IsWindowVisible(nint window);
+
+    private const int MinimizeCommand = 6;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowWindow(nint window, int command);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsIconic(nint window);
 
     [LibraryImport("user32.dll")]
     private static partial long GetWindowLongPtrW(nint window, int index);

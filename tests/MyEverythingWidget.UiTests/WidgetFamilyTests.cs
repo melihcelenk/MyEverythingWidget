@@ -327,4 +327,45 @@ public sealed class WidgetFamilyTests
             ResetHubSettings(hubId);
         }
     }
+
+    [Fact]
+    public void MinimizedMember_IsOnTheTaskbar_AndOpensNextToTheIconFromTheMenu()
+    {
+        // S07 → B: a minimized family widget is never lost, and opening it from the hub places it next to the icon.
+        var (hubId, _) = Packages();
+        StopMember();
+        try
+        {
+            using var hub = AppSession.LaunchPackaged(hubId);
+            var icon = EnterCompactMode(hub);
+            var workArea = Win32.WorkAreaOf(hub.WindowHandle);
+            MoveIconTo(hub, workArea.Left + (workArea.Width / 2));
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            RealMouse.Click(Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle.Center());
+            var member = WaitForMemberWindow();
+            Assert.True(Wait.Until(() => !Taskbar.HasButtonFor(MemberName), HubNoticed), "Task Timer Widget should leave the taskbar first.");
+
+            // Minimized somewhere else, as the user's own minimize button would.
+            Win32.MoveTo(member, workArea.Left + 20, workArea.Top + 20);
+            Win32.Minimize(member);
+            Assert.True(
+                Wait.Until(() => Taskbar.HasButtonFor(MemberName), TimeSpan.FromSeconds(10)),
+                "A minimized Task Timer Widget should be on the taskbar. Buttons: " + string.Join(" | ", Taskbar.ButtonNames()));
+
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            RealMouse.Click(Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle.Center());
+            var iconBounds = Win32.GetBounds(hub.WindowHandle);
+            Assert.True(
+                Wait.Until(() => !Win32.IsMinimized(member) && Win32.GetBounds(member).Left >= iconBounds.Right && Win32.GetBounds(member).Left - iconBounds.Right <= 40, TimeSpan.FromSeconds(10)),
+                $"Task Timer Widget should open next to the icon at {iconBounds.Right}; it is at {Win32.GetBounds(member).Left} (minimized: {Win32.IsMinimized(member)}).");
+            Assert.True(
+                Wait.Until(() => !Taskbar.HasButtonFor(MemberName), TimeSpan.FromSeconds(10)),
+                "Opened again, Task Timer Widget should leave the taskbar. Buttons: " + string.Join(" | ", Taskbar.ButtonNames()));
+        }
+        finally
+        {
+            StopMember();
+            ResetHubSettings(hubId);
+        }
+    }
 }

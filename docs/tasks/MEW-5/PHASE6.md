@@ -28,6 +28,7 @@ ve yayını kapsar.
 | 6.3 | İki repoda PR açılır ve birleştirilir. | ⏳ Bekliyor (6.2) |
 | 6.4 | MEW ve Task Timer'ın yeni sürümleri Store'a gönderilir. | ⏳ Bekliyor (6.3) |
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
+| 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
 
 ## Nasıl kontrol edilir
 
@@ -92,6 +93,21 @@ ve yayını kapsar.
   17 testten 16'sı geçti. Kalan `AppItemTests.IconDialog_OpensAgain(Browse)` tek başına 6/6 geçiyor (sıraya bağlı,
   MEW-4'ten kalan kararsız test; aile koduyla ilgisi yok). Tüm paket (131) bir önceki koşuda bu düzeltmeden önce
   koşuldu. `SecondStartOfTheMember` sabit 5 sn yerine ikinci başlatmanın kapanmasını bekliyor.
+- **Durum:** 🟢 Tamamlandı.
+
+### 6.6 — Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz.
+
+- **Mevcut durum:** Kullanıcının denemesinde Task Timer ilk açılışta başka bir yerde açıldı, ikincisinde doğru yerde.
+- **Problem:** Gereksinim (T28): İlk açılıştaki yanlış konumun nedeni bulunur. Task Timer günlüğüne göre pencere
+  13:51'de simge durumuna küçültülmüştü; simge durumundaki pencere önce taşınıp sonra öne getirilince Windows onu eski
+  yerinde açıyor. Ayrıca MEW açıkken görev çubuğunda düğmesi olmadığı için küçültülmüş Task Timer'a görev çubuğundan
+  ulaşılamıyor.
+- **Çözüm (S07 → B):** Açma isteğinde küçültülmüş pencere önce açılıyor, sonra yerleştiriliyor. MEW açıkken Task
+  Timer küçültülünce görev çubuğu düğmesi geri geliyor, açılınca yine kalkıyor.
+- **Dosyalar:** `C:\Kodlar\TaskTimerWidget\src\TaskTimerWidget\Family\FamilyMembership.cs`, `IFamilyWindow.cs`,
+  `Views\MainWindow.Family.cs`; MEW `tests/MyEverythingWidget.UiTests/WidgetFamilyTests.cs`, `Infrastructure/Win32.cs`
+- **Testler:** Task Timer `MinimizedWindowTests` (6; önce 3 kırmızı); Sandbox `MinimizedMember_IsOnTheTaskbar_AndOpensNextToTheIconFromTheMenu`;
+  aile + paketli uygulama testleri 7/7.
 - **Durum:** 🟢 Tamamlandı.
 
 ### Doğrulanmayan / dikkat edilmesi gereken
