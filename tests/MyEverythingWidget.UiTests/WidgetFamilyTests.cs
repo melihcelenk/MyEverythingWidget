@@ -368,4 +368,49 @@ public sealed class WidgetFamilyTests
             ResetHubSettings(hubId);
         }
     }
+
+    [Fact]
+    public void MenuOpenedAgain_IsAboveTheMemberOpenedNextToTheIcon()
+    {
+        // S10 → A: with Task Timer Widget open next to the icon, the menu still opens on top of it.
+        var (hubId, _) = Packages();
+        StopMember();
+        try
+        {
+            using var hub = AppSession.LaunchPackaged(hubId);
+            var icon = EnterCompactMode(hub);
+            var workArea = Win32.WorkAreaOf(hub.WindowHandle);
+            MoveIconTo(hub, workArea.Left + (workArea.Width / 2));
+            RealMouse.RightClick(icon.BoundingRectangle.Center());
+            RealMouse.Click(Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right")).BoundingRectangle.Center());
+            var member = WaitForMemberWindow();
+            var iconBounds = Win32.GetBounds(hub.WindowHandle);
+            Assert.True(Wait.Until(() => Win32.GetBounds(member).Left >= iconBounds.Right, TimeSpan.FromSeconds(10)), "Task Timer Widget should open next to the icon.");
+            GridDriver.WaitForUi();
+
+            // Each round: open the menu, check it is on top, then use it to bring Task Timer Widget to the front.
+            // From the second round on it is the user's case: the member came to the front while MEW stayed active.
+            for (var round = 1; round <= 3; round++)
+            {
+                RealMouse.RightClick(icon.BoundingRectangle.Center());
+                var slot = Wait.ForElement(() => hub.FindInPopups("FamilySlot_Right"));
+                GridDriver.WaitForUi();
+                Artifacts.CaptureScreen($"family-menu-over-member-{round}");
+
+                var slotCenter = slot.BoundingRectangle.Center();
+                var memberBounds = Win32.GetBounds(member);
+                Assert.True(slotCenter.X >= memberBounds.Left && slotCenter.X < memberBounds.Right && slotCenter.Y >= memberBounds.Top && slotCenter.Y < memberBounds.Bottom, "The slot should overlap Task Timer Widget, or the check proves nothing.");
+                Assert.True(hub.ProcessId == Win32.ProcessAt(slotCenter), $"Round {round}: the menu should be above Task Timer Widget.");
+
+                RealMouse.Click(slotCenter);
+                Assert.True(Wait.Until(() => Win32.ProcessAt(slotCenter) == Win32.ProcessOf(member), TimeSpan.FromSeconds(10)), $"Round {round}: Task Timer Widget should come to the front.");
+                GridDriver.WaitForUi();
+            }
+        }
+        finally
+        {
+            StopMember();
+            ResetHubSettings(hubId);
+        }
+    }
 }

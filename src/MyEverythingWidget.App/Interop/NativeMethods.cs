@@ -89,6 +89,12 @@ internal static partial class NativeMethods
     /// <summary>SetWindowPos flags: keep size and z-order, do not activate.</summary>
     internal const uint MoveOnlyFlags = 0x0001 | 0x0004 | 0x0010;
 
+    /// <summary>SetWindowPos flags: keep size and position, do not activate; only the z-order changes.</summary>
+    internal const uint ZOrderOnlyFlags = 0x0001 | 0x0002 | 0x0010;
+
+    /// <summary>SetWindowPos insert-after value that puts a window on top of the always-on-top windows.</summary>
+    internal const nint TopmostInsertAfter = -1;
+
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool SetWindowPos(nint windowHandle, nint insertAfter, int x, int y, int width, int height, uint flags);

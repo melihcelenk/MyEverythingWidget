@@ -34,6 +34,21 @@ internal static partial class Win32
 
     public static bool IsVisible(nint window) => IsWindowVisible(window);
 
+    /// <summary>The id of the process whose window is on top at <paramref name="point"/> on the screen.</summary>
+    public static int ProcessAt(System.Drawing.Point point)
+    {
+        var window = WindowFromPoint(new NativePoint { X = point.X, Y = point.Y });
+        GetWindowThreadProcessId(window, out var processId);
+        return (int)processId;
+    }
+
+    /// <summary>The id of the process that owns <paramref name="window"/>.</summary>
+    public static int ProcessOf(nint window)
+    {
+        GetWindowThreadProcessId(window, out var processId);
+        return (int)processId;
+    }
+
     /// <summary>Minimizes the window as its minimize button would.</summary>
     public static void Minimize(nint window) => ShowWindow(window, MinimizeCommand);
 
@@ -126,6 +141,12 @@ internal static partial class Win32
     private static partial bool IsWindowVisible(nint window);
 
     private const int MinimizeCommand = 6;
+
+    [LibraryImport("user32.dll")]
+    private static partial nint WindowFromPoint(NativePoint point);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(nint window, out uint processId);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -2,6 +2,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using MyEverythingWidget.App.Interop;
 using MyEverythingWidget.Presentation;
 using Windows.Graphics;
 using FamilyEdge = WidgetFamily.Edge;
@@ -33,6 +34,10 @@ public sealed partial class MainWindow
         }
 
         await Family.RefreshAsync(CancellationToken.None);
+
+        // S10 → A: a family widget brought to the front while the icon stayed active lies above the icon; the menu
+        // opens above the icon, so the icon is raised first or the menu would be hidden under that widget.
+        NativeMethods.SetWindowPos(_windowHandle, NativeMethods.TopmostInsertAfter, 0, 0, 0, 0, NativeMethods.ZOrderOnlyFlags);
 
         // Opened invisible first: the slots are measured in the live tree, then placed, then shown.
         FamilyRing.Opacity = 0;

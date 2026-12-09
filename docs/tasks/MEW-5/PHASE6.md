@@ -30,6 +30,7 @@ ve yayını kapsar.
 | 6.5 | MEW açılınca yanındaki aile widget'ıyla çakışmaz. | 🟢 Tamamlandı |
 | 6.6 | Küçültülmüş aile widget'ı menüden açılınca simgenin yanında açılır ve kaybolmaz. | 🟢 Tamamlandı |
 | 6.7 | Store'a gidecek paketlerin kendisi bu bilgisayarda uçtan uca denenir; indirme düğmesi Store sayfasını gerçekten açar. | 🟡 Kısmi (iki kopya kurulu; kullanıcı aileyi deniyor) |
+| 6.8 | Bir aile widget'ı açıkken sağ tık menüsü onun altında kalmaz. | 🟡 Kısmi (testler yeşil; kullanıcı deniyor) |
 
 ## Nasıl kontrol edilir
 
@@ -143,6 +144,27 @@ ve yayını kapsar.
 - **Dosyalar:** `scripts/publish-msix.ps1` (`-Version`), `scripts/build-member-msix.ps1` (`-StoreCopy`, `-Version`)
 - **Testler:** Kullanıcıyla birlikte, bu bilgisayarda.
 - **Durum:** 🟡 Kısmi.
+
+### 6.8 — Bir aile widget'ı açıkken sağ tık menüsü onun altında kalmaz.
+
+- **Mevcut durum:** 6.7 denemesinde Task Timer simgenin sağında açıkken simgeye yeniden sağ tıklanınca menüdeki
+  "Task Timer Widget" düğmesi Task Timer'ın altında kaldı.
+- **Problem:** Gereksinim (T36): Aile widget'ı açıkken sağ tık menüsü onun altında kalmaz. Neden: menü düğmesi
+  widget'ın açıldığı yere düşüyor; iki pencere de her zaman üstte ve en son öne gelen Task Timer üstte kalıyor.
+- **Neden (ayrıntı):** Task Timer menüden ikinci kez öne getirildiğinde Windows ön plan iznini ona vermiyor; MEW
+  etkin pencere olarak kalıyor ama Task Timer onun üstüne çıkıyor. Sonraki sağ tık MEW'i zaten etkin olduğu için öne
+  almıyor; menü MEW'in hemen üstünde, yani Task Timer'ın altında açılıyor. İlk açılışta bu olmuyor; bu yüzden ilk
+  Sandbox denemesi hatayı üretmedi.
+- **Çözüm:** S10 → A. Menü açılmadan önce MEW penceresi, etkinleştirilmeden her zaman üstte duran pencerelerin en
+  üstüne alınıyor (`SetWindowPos`, `HWND_TOPMOST`, `SWP_NOACTIVATE`); menü ona bağlı olduğu için onunla birlikte
+  üste çıkıyor.
+- **Dosyalar:** `src/MyEverythingWidget.App/MainWindow.Family.cs`, `src/MyEverythingWidget.App/Interop/NativeMethods.cs`
+- **Testler:** `WidgetFamilyTests.MenuOpenedAgain_IsAboveTheMemberOpenedNextToTheIcon` (Sandbox): Task Timer simgenin
+  yanında açılır; üç tur boyunca menü açılır, menü düğmesinin olduğu noktadaki pencerenin MEW'e ait olduğu kontrol
+  edilir, düğmeyle Task Timer öne getirilir. Kırmızı: 2. turda menü Task Timer'ın altında. Düzeltmeden sonra yeşil;
+  bütün aile testleri yeşil (biri ilk koşuda uygulama açılışında UIA zaman aşımına düştü, tek başına yeşil).
+- **Deneme:** Düzeltilmiş MEW Store kopyası 1.1.91 olarak kullanıcının bilgisayarına kuruldu.
+- **Durum:** 🟡 Kısmi (kullanıcı deniyor).
 
 ### Doğrulanmayan / dikkat edilmesi gereken
 
